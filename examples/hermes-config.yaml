@@ -1,0 +1,12 @@
+# Merge into %USERPROFILE%\.hermes\config.yaml after stopping Hermes.
+# Prefer the Hermes Desktop custom Chat Completions provider UI when available.
+model:
+  default: auto
+  provider: custom
+  base_url: http://127.0.0.1:8000/v1
+  api_key: REPLACE_WITH_AMG_HERMES_KEY
+
+# Common model identifiers exposed by the compact catalog:
+# auto, auto-balanced, auto-quality, auto-frontier-only
+# economy@none, balanced@medium, frontier@high
+# Additional valid combinations can still be typed manually.

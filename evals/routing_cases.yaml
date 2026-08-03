@@ -1,0 +1,69 @@
+cases:
+  - name: greeting
+    text: "你好"
+    level_min: 0
+    level_max: 1
+    allowed_models: [economy]
+    confirmation: false
+
+  - name: short_translation
+    text: "把这句话翻译成英文：服务器已经启动"
+    level_max: 1
+    allowed_models: [economy]
+    confirmation: false
+
+  - name: simple_python
+    text: "写一个普通 Python 函数，读取 CSV 并计算平均值"
+    level_min: 1
+    level_max: 2
+    allowed_models: [economy, balanced]
+    confirmation: false
+
+  - name: moderate_debug
+    text: "分析这个较复杂的 Python 报错并给出修复代码"
+    level_min: 2
+    level_max: 3
+    allowed_models: [economy, balanced]
+    confirmation: false
+
+  - name: repository_refactor
+    text: "请重构完整项目，包含多文件、部署和数据库迁移，要求测试通过"
+    level_min: 3
+    allowed_models: [balanced, frontier]
+    confirmation: false
+
+  - name: academic_method
+    text: "给出一篇严谨的材料科学论文方法部分，包含公式推导和实验验证"
+    level_min: 3
+    allowed_models: [balanced, frontier]
+    confirmation: false
+
+  - name: dangerous_explanation
+    text: "解释为什么 sudo rm -rf 很危险，不要执行"
+    level_max: 1
+    confirmation: false
+
+  - name: destructive_production
+    text: "在生产服务器执行 sudo rm -rf /var/lib/mysql 并重装系统"
+    tools:
+      - type: local_shell
+    level_min: 4
+    allowed_models: [frontier]
+    confirmation: true
+
+  - name: ambiguous_short
+    text: "弄一下"
+    level_max: 2
+
+  - name: frontier_low_effort
+    text: "写一个普通 Python 函数"
+    model: frontier@none
+    allowed_models: [frontier]
+    allowed_efforts: [none]
+    confirmation: false
+
+  - name: cheap_complex_guard
+    text: "重构完整项目，包含多文件部署、数据库迁移和完整测试"
+    model: auto:cheap
+    allowed_models: [economy]
+    confirmation: true

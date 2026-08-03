@@ -1,0 +1,15 @@
+# Custom-provider/API-key mode. This does not reuse ChatGPT subscription OAuth quota.
+# Set AMG_CODEX_KEY in the Windows user environment to the codex key generated in .env.
+model = "auto"
+model_provider = "auto_model_gateway"
+
+[model_providers.auto_model_gateway]
+name = "Auto Model Gateway"
+base_url = "http://127.0.0.1:8000/v1"
+env_key = "AMG_CODEX_KEY"
+wire_api = "responses"
+# The gateway owns fallback/retry policy. Keeping client retries at zero reduces
+# duplicate work when a tool request has uncertain execution state.
+request_max_retries = 0
+stream_max_retries = 0
+stream_idle_timeout_ms = 600000

@@ -1,0 +1,362 @@
+# Capability values are routing priors (0-100), not vendor benchmark claims.
+# Replace every URL, model ID, price, limit, and capability prior with values
+# published by the APIs you choose before production use.
+providers:
+  cloud_primary:
+    auth_required: true
+    local: false
+    base_url: https://primary-api.example.invalid/v1
+    api_key_env: PRIMARY_API_KEY
+    api_key_envs:
+    - PRIMARY_API_KEY_2
+    - PRIMARY_API_KEY_3
+    supports_safety_identifier: false
+    retry_statuses: [408, 409, 429, 500, 502, 503, 504]
+    fallback_error_codes: [model_not_found, unsupported_model, model_not_available, deployment_not_found]
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 600
+    write_timeout_seconds: 60
+    pool_timeout_seconds: 10
+    max_connections: 50
+    max_keepalive_connections: 20
+    max_concurrency: 16
+    queue_timeout_seconds: 30
+    max_retries_per_candidate: 1
+    circuit_failure_threshold: 5
+    circuit_recovery_seconds: 60
+    max_retry_after_seconds: 30
+
+  cloud_secondary:
+    auth_required: true
+    local: false
+    base_url: https://secondary-api.example.invalid/v1
+    api_key_env: SECONDARY_API_KEY
+    api_key_envs:
+    - SECONDARY_API_KEY_2
+    - SECONDARY_API_KEY_3
+    retry_statuses: [408, 409, 429, 500, 502, 503, 504]
+    fallback_error_codes: [model_not_found, unsupported_model, model_not_available, deployment_not_found]
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 600
+    write_timeout_seconds: 60
+    pool_timeout_seconds: 10
+    max_connections: 50
+    max_keepalive_connections: 20
+    max_concurrency: 16
+    queue_timeout_seconds: 30
+    max_retries_per_candidate: 1
+    circuit_failure_threshold: 5
+    circuit_recovery_seconds: 60
+    max_retry_after_seconds: 30
+
+  local_runtime:
+    auth_required: false
+    local: true
+    base_url: http://127.0.0.1:11434
+    api_key_env: LOCAL_API_KEY
+    retry_statuses: [408, 429, 500, 502, 503, 504]
+    connect_timeout_seconds: 5
+    read_timeout_seconds: 600
+    write_timeout_seconds: 60
+    pool_timeout_seconds: 10
+    max_connections: 20
+    max_keepalive_connections: 10
+    max_concurrency: 8
+    queue_timeout_seconds: 30
+    max_retries_per_candidate: 1
+    circuit_failure_threshold: 3
+    circuit_recovery_seconds: 30
+    max_retry_after_seconds: 15
+
+models:
+  classifier:
+    selectable: false
+    provider: cloud_primary
+    model: REPLACE_WITH_CLASSIFIER_MODEL_ID
+    endpoints: [chat_completions, responses]
+    parameter_map:
+      chat_completions:
+        max_tokens: max_completion_tokens
+    supports_reasoning: true
+    supported_efforts: [none, low, medium, high, xhigh]
+    default_effort: none
+    supports_vision: true
+    supports_files: true
+    supports_audio: false
+    supports_tools: true
+    tool_types: [function, web_search, file_search, image_generation, code_interpreter, shell, apply_patch, skills, mcp, custom]
+    context_window: 400000
+    max_output_tokens: 128000
+    effort_scaling: 0.55
+    input_price_per_mtok: 0.20
+    cached_input_price_per_mtok: 0.02
+    output_price_per_mtok: 1.25
+    latency_rank: 1
+    capabilities:
+      general: 62
+      reasoning: 58
+      coding: 55
+      research: 52
+      tool_use: 62
+      agentic: 50
+      exactness: 67
+      instruction_following: 74
+
+  economy:
+    selectable: true
+    routing_tier: economy
+    provider: cloud_primary
+    model: REPLACE_WITH_ECONOMY_MODEL_ID
+    endpoints: [chat_completions, responses]
+    parameter_map:
+      chat_completions:
+        max_tokens: max_completion_tokens
+    supports_reasoning: true
+    supported_efforts: [none, low, medium, high, xhigh, max]
+    default_effort: low
+    supports_vision: true
+    supports_files: true
+    supports_audio: false
+    supports_tools: true
+    tool_types: [function, web_search, file_search, image_generation, code_interpreter, shell, apply_patch, skills, computer_use, mcp, tool_search, custom]
+    context_window: 1050000
+    max_output_tokens: 128000
+    effort_scaling: 0.72
+    input_price_per_mtok: 1.00
+    cached_input_price_per_mtok: 0.10
+    output_price_per_mtok: 6.00
+    long_context_threshold: 272000
+    long_context_input_multiplier: 2.0
+    long_context_output_multiplier: 1.5
+    latency_rank: 1
+    capabilities:
+      general: 75
+      reasoning: 70
+      coding: 72
+      research: 68
+      tool_use: 75
+      agentic: 68
+      exactness: 72
+      instruction_following: 79
+
+  balanced:
+    selectable: true
+    routing_tier: balanced
+    provider: cloud_secondary
+    model: REPLACE_WITH_BALANCED_MODEL_ID
+    endpoints: [chat_completions, responses]
+    parameter_map:
+      chat_completions:
+        max_tokens: max_completion_tokens
+    supports_reasoning: true
+    supported_efforts: [none, low, medium, high, xhigh, max]
+    default_effort: medium
+    supports_vision: true
+    supports_files: true
+    supports_audio: false
+    supports_tools: true
+    tool_types: [function, web_search, file_search, image_generation, code_interpreter, shell, apply_patch, skills, computer_use, mcp, tool_search, custom]
+    context_window: 1050000
+    max_output_tokens: 128000
+    effort_scaling: 0.90
+    input_price_per_mtok: 2.50
+    cached_input_price_per_mtok: 0.25
+    output_price_per_mtok: 15.00
+    long_context_threshold: 272000
+    long_context_input_multiplier: 2.0
+    long_context_output_multiplier: 1.5
+    latency_rank: 3
+    capabilities:
+      general: 87
+      reasoning: 85
+      coding: 86
+      research: 82
+      tool_use: 88
+      agentic: 84
+      exactness: 86
+      instruction_following: 90
+
+  frontier:
+    selectable: true
+    routing_tier: frontier
+    provider: cloud_primary
+    model: REPLACE_WITH_FRONTIER_MODEL_ID
+    endpoints: [chat_completions, responses]
+    parameter_map:
+      chat_completions:
+        max_tokens: max_completion_tokens
+    supports_reasoning: true
+    supported_efforts: [none, low, medium, high, xhigh, max]
+    default_effort: medium
+    supports_vision: true
+    supports_files: true
+    supports_audio: false
+    supports_tools: true
+    tool_types: [function, web_search, file_search, image_generation, code_interpreter, shell, apply_patch, skills, computer_use, mcp, tool_search, custom]
+    context_window: 1050000
+    max_output_tokens: 128000
+    effort_scaling: 1.00
+    input_price_per_mtok: 5.00
+    cached_input_price_per_mtok: 0.50
+    output_price_per_mtok: 30.00
+    long_context_threshold: 272000
+    long_context_input_multiplier: 2.0
+    long_context_output_multiplier: 1.5
+    latency_rank: 5
+    capabilities:
+      general: 96
+      reasoning: 96
+      coding: 96
+      research: 94
+      tool_use: 96
+      agentic: 96
+      exactness: 95
+      instruction_following: 96
+
+  # Conservative local defaults. Enable files/tools only after testing your actual serving stack.
+  local:
+    selectable: true
+    routing_tier: economy
+    provider: local_runtime
+    model: REPLACE_WITH_LOCAL_MODEL_ID
+    endpoints: [chat_completions]
+    supports_reasoning: false
+    supported_efforts: [none]
+    default_effort: none
+    supports_vision: false
+    supports_files: false
+    supports_audio: false
+    supports_tools: false
+    tool_types: []
+    context_window: 131072
+    max_output_tokens: 32768
+    effort_scaling: 0.00
+    input_price_per_mtok: 0.00
+    cached_input_price_per_mtok: 0.00
+    output_price_per_mtok: 0.00
+    latency_rank: 2
+    capabilities:
+      general: 48
+      reasoning: 43
+      coding: 46
+      research: 38
+      tool_use: 20
+      agentic: 32
+      exactness: 43
+      instruction_following: 52
+
+profiles:
+  cheap:
+    models: [economy]
+    quality_weight: 0.55
+    cost_weight: 0.35
+    latency_weight: 0.10
+
+  balanced:
+    models: [economy, balanced, frontier]
+    quality_weight: 0.72
+    cost_weight: 0.20
+    latency_weight: 0.08
+
+  quality:
+    models: [balanced, frontier]
+    quality_weight: 0.92
+    cost_weight: 0.05
+    latency_weight: 0.03
+
+  frontier-only:
+    models: [frontier]
+    quality_weight: 0.82
+    cost_weight: 0.10
+    latency_weight: 0.08
+
+  local-only:
+    models: [local]
+    quality_weight: 0.60
+    cost_weight: 0.35
+    latency_weight: 0.05
+
+router:
+  default_profile: balanced
+
+  classifier:
+    mode: hybrid                 # rules | hybrid
+    model: classifier
+    trigger: ambiguous_or_complex
+    min_level: 2
+    confidence_trigger: 0.72
+    simple_confidence_floor: 0.62
+    max_input_chars: 12000
+    max_output_tokens: 800
+    timeout_seconds: 25
+    reasoning_effort: none
+    rule_weight: 0.55
+    allow_lowering_rule_level: false
+
+  minimum_suitability:
+    "0": 0.82
+    "1": 0.84
+    "2": 0.87
+    "3": 0.90
+    "4": 0.92
+    "5": 0.94
+
+  minimum_capability_margin:
+    "0": -0.20
+    "1": -0.12
+    "2": -0.06
+    "3": 0.00
+    "4": 0.02
+    "5": 0.00
+
+  confirmation:
+    min_level: 4
+    confidence_below: 0.58
+    confidence_min_level: 2
+    manual_underpowered: true
+    expires_seconds: 900
+    stale_claim_seconds: 120
+
+runtime:
+  max_upstream_concurrency: 16
+  upstream_queue_timeout_seconds: 30
+  max_classifier_concurrency: 4
+  classifier_queue_timeout_seconds: 5
+  max_classifier_response_bytes: 1048576
+  max_upstream_response_bytes: 67108864
+  max_upstream_error_bytes: 1048576
+  max_stream_bytes: 268435456
+  max_stream_seconds: 3600
+  first_sse_event_max_bytes: 262144
+  terminal_confirmation_retention_seconds: 604800
+  model_catalog_mode: minimal
+  inject_safety_identifier: true
+  require_stream_terminal_event: true
+  max_pending_confirmations: 1000
+  max_response_routes: 10000
+  max_persisted_request_bytes: 16777216
+  response_route_ttl_seconds: 604800
+  unknown_previous_response_policy: reject
+  image_token_reserve: 1800
+  unknown_file_token_reserve: 16000
+  unknown_audio_token_reserve: 32000
+  # Expected visible/reasoning output when the client did not set a limit.
+  default_expected_output_tokens_by_level:
+    "0": 800
+    "1": 1500
+    "2": 3000
+    "3": 6000
+    "4": 10000
+    "5": 16000
+  # Conservative context/cost reserve when the client did not set max_output_tokens.
+  reasoning_output_reserve_tokens:
+    none: 0
+    minimal: 2000
+    low: 8000
+    medium: 25000
+    high: 32000
+    xhigh: 48000
+    max: 64000
+  expose_route_field: false
+  route_field_name: amg_router
+  accept_legacy_metadata_route_keys: false
